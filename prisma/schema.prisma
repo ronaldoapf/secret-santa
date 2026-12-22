@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Draw {
+  organizerToken String       @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventDate      DateTime?    @db.Date
+  giftValue      Decimal?     @db.Decimal(10, 2)
+  name           String       @db.VarChar(100)
+  id             String       @id @default(uuid()) @db.Uuid
+  createdAt      DateTime     @default(now())
+  invitations    Invitation[]
+}
+
+model Invitation {
+  revealedAt DateTime? @db.Timestamptz(3)
+  token      String    @id @db.Uuid
+  drawId     String    @db.Uuid
+  draw       Draw      @relation(fields: [drawId], references: [id], onDelete: Cascade)
+  name       String    @db.VarChar(50)
+  recipient  String    @db.VarChar(50)
+
+  @@unique([drawId, name])
+  @@unique([drawId, recipient])
+}

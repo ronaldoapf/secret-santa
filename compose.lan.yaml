@@ -1,0 +1,6 @@
+services:
+  app:
+    environment:
+      NEXT_PUBLIC_LAN_IP: ${LAN_IP:?Defina LAN_IP no .env}
+    ports:
+      - "${LAN_IP:?Defina LAN_IP no .env}:3000:3000"

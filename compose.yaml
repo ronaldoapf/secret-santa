@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: amigo_oculto
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d amigo_oculto -h 127.0.0.1"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/amigo_oculto
+    command:
+      - sh
+      - -ec
+      - |
+        npm run db:deploy
+        echo "Computador → http://localhost:3000"
+        if [ -n "$$NEXT_PUBLIC_LAN_IP" ]; then
+          echo "Wi-Fi → http://$$NEXT_PUBLIC_LAN_IP:3000"
+        fi
+        exec npm run dev -- --hostname 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./next.config.ts:/app/next.config.ts:ro
+      - ./app:/app/app
+      - ./lib:/app/lib
+      - ./prisma:/app/prisma
+
+volumes:
+  postgres_data:
