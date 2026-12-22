@@ -34,6 +34,12 @@ npm run dev
 
 O host acessa o banco em `127.0.0.1:55432` pela variável `DATABASE_URL`. Dentro do Compose, a aplicação utiliza `db:5432`. Para criar uma migração após editar o schema, execute `npm run db:migrate -- --name descricao` e `npx prisma generate`.
 
+## Deploy na Vercel
+
+Em **Storage**, abra o banco e use **Connect Project** para ligá-lo ao projeto no ambiente **Production**, sem prefixo personalizado. O Prisma Postgres cria as variáveis automaticamente: as migrations usam `DATABASE_URL` (conexão direta) e a aplicação usa `DATABASE_URL_POOLED`, com `DATABASE_URL` como alternativa. Depois de conectar, faça um novo deploy.
+
+O `vercel.json` executa `prisma migrate deploy` antes do build somente em produção, para que previews não alterem o banco.
+
 ## Verificação
 
 ```sh
